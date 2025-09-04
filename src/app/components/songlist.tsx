@@ -1,30 +1,66 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { songmetadata } from "@/utils/songlist";
-
-type Props = {
-  onPlay: (song: any) => void;
+import { QueueIcon } from "@phosphor-icons/react";
+import { set } from "date-fns";
+type song = {
+  name: string;
+  description: string;
+  file: string;
+  thumbnail?: string;
 };
 
-const Songlist = ({onPlay} : Props) => {
+type Props = {
+  onPlay: (song: song, queue : song[]) => void;
+  
+};
+
+type songmetadata = {
+  id: number;
+  name: string;
+  description: string;
+  file: string;
+  thumbnail?: string;
+};
+const Songlist = ({ onPlay }: Props) => {
   const [play, setplay] = useState<boolean>(false);
-  const [show, setShow] = useState<boolean>(false)
+  const [show, setShow] = useState<boolean>(false);
+  const [queue, isQueued] = useState<typeof songmetadata>([]);
+
+ 
+
+  
+
+  const toggleQueue = (song: songmetadata) => {
+    isQueued((prev) =>
+      prev.some((s) => s.file === song.file)
+        ? prev.filter((s) => s.file !== song.file)
+        : [...prev, song]
+
+    )    
+  };
+  useEffect(() => { 
+    console.log('queue updated', queue)
+  }, [queue])
+
   const handleaudio = () => {
     setplay(true);
-    setShow(true)
-   
+    setShow(true);
   };
 
   return (
     <div className="h-full ">
       <div className="p-2">
         <ul>
-          {songmetadata.map((song, index) => (
+          {songmetadata.map((song, index) =>{
+            const isInqueue = queue.some((s) => s.file == song.file )
+           return  (
+            
             <div className="bg-black mt-2 p-2 grid grid-cols-2" key={index}>
               <div>
                 <div>
                   <span
-                    onClick={() =>onPlay(song)}
+                    onClick={() => onPlay(song, queue)}
                     className="font-mono text-2xl hover:underline hover:cursor-pointer"
                   >
                     {song.name}
@@ -39,12 +75,23 @@ const Songlist = ({onPlay} : Props) => {
                 <div></div>
               </div>
               <div className=" border-white border-0 border-l-1 p-3.5">
-                something
+                <div onClick={() => toggleQueue(song)}>
+                  {isInqueue ? (
+                    <QueueIcon
+                      size={32}
+                      className="text-green-500 cursor-pointer"
+                    />
+                  ) : (
+                    <QueueIcon
+                      size={32}
+                      className="text-gray-500 cursor-pointer"
+                    />
+                  )}
+                </div>
               </div>
             </div>
-          ))}
+          )})}
         </ul>
-       
       </div>
     </div>
   );
